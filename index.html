@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบสอบถามเพลงที่ชอบฟังเวลาทำงานหรืออ่านหนังสือ (100 เพลง)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Thai"', 'sans-serif'],
+                    },
+                    colors: {
+                        indigo: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar for smooth aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .song-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .song-card:hover {
+            transform: translateY(-2px);
+        }
+        .checkbox-pop {
+            transition: transform 0.15s ease;
+        }
+        .song-card.selected .checkbox-pop {
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Header & Goal Tracker -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                            <!-- Music Note SVG -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+                            </svg>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                            แบบสอบถามเพลงที่ชอบฟังเวลาทำงานหรืออ่านหนังสือ
+                        </h1>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-1.5 sm:ml-12">
+                        เลือกได้หลายเพลงจากทั้งหมด 100 เพลง และสามารถกดปุ่ม <span class="font-medium text-rose-600">กดฟังเพลง</span> เพื่อเปิดฟังตัวอย่างบน YouTube ก่อนตัดสินใจได้ค่ะ
+                    </p>
+                </div>
+
+                <!-- Live Progress Tracker -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 sm:px-5 sm:py-3 min-w-[240px]">
+                    <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+                        <span class="font-medium text-slate-600 flex items-center gap-1.5">
+                            <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            ความคืบหน้าเป้าหมาย
+                        </span>
+                        <span id="progressCountText" class="font-bold text-indigo-600">เก็บข้อมูลแล้ว 0 / 100 คน</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="progressBar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex items-center gap-2 mt-4 border-t border-slate-100 pt-3">
+                <button id="tabSurveyBtn" type="button"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    ทำแบบสอบถาม
+                </button>
+                <button id="tabResultsBtn" type="button"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                    ผลสำรวจ & ดาวน์โหลด CSV
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28">
+
+        <!-- Connection Warning Banner (Hidden by default) -->
+        <div id="statusBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-center gap-2">
+            <svg class="w-5 h-5 shrink-0 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <span id="statusBannerText">กำลังเชื่อมต่อฐานข้อมูล...</span>
+        </div>
+
+        <!-- TAB 1: SURVEY FORM -->
+        <section id="surveySection" class="space-y-6">
+
+            <!-- Respondent Info Card (Optional) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base sm:text-lg font-semibold text-slate-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold flex items-center justify-center">1</span>
+                        ข้อมูลผู้ตอบแบบสอบถาม <span class="text-xs font-normal text-slate-400">(ไม่บังคับ)</span>
+                    </h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="inputFaculty" class="block text-xs font-medium text-slate-600 mb-1.5">คณะ</label>
+                        <input id="inputFaculty" type="text" placeholder="เช่น คณะวิทยาศาสตร์, คณะวิศวกรรมศาสตร์"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm transition">
+                    </div>
+                    <div>
+                        <label for="inputAge" class="block text-xs font-medium text-slate-600 mb-1.5">ช่วงอายุ</label>
+                        <select id="inputAge"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm transition">
+                            <option value="">-- เลือกช่วงอายุ --</option>
+                            <option value="ต่ำกว่า 20 ปี">ต่ำกว่า 20 ปี</option>
+                            <option value="20 - 25 ปี">20 - 25 ปี</option>
+                            <option value="26 - 30 ปี">26 - 30 ปี</option>
+                            <option value="31 - 40 ปี">31 - 40 ปี</option>
+                            <option value="41 ปีขึ้นไป">41 ปีขึ้นไป</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="inputFrequency" class="block text-xs font-medium text-slate-600 mb-1.5">ความถี่ในการฟังเพลงตอนทำงานหรืออ่านหนังสือ</label>
+                        <select id="inputFrequency"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm transition">
+                            <option value="">-- เลือกความถี่ --</option>
+                            <option value="ทุกครั้งที่ทำงานหรืออ่านหนังสือ">ทุกครั้งที่ทำงานหรืออ่านหนังสือ</option>
+                            <option value="บ่อยครั้ง (4-5 วัน/สัปดาห์)">บ่อยครั้ง (4-5 วัน/สัปดาห์)</option>
+                            <option value="บางครั้ง (2-3 วัน/สัปดาห์)">บางครั้ง (2-3 วัน/สัปดาห์)</option>
+                            <option value="นานๆ ครั้ง">นานๆ ครั้ง</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Filters Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-base sm:text-lg font-semibold text-slate-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold flex items-center justify-center">2</span>
+                        เลือกรายชื่อเพลงที่คุณชอบฟังเวลาทำงานหรืออ่านหนังสือ
+                    </h2>
+                    <span id="filteredCountText" class="text-xs font-medium text-slate-500">แสดง 100 จาก 100 เพลง</span>
+                </div>
+
+                <!-- Search Bar & Selected Toggle -->
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input id="searchInput" type="text" placeholder="ค้นหาชื่อเพลง หรือศิลปิน..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm transition">
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Genre Dropdown -->
+                        <select id="genreFilter"
+                            class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm transition">
+                            <option value="ALL">ทุกแนวเพลง / เกณฑ์เพลง</option>
+                            <option value="Pop">Pop</option>
+                            <option value="Rock">Rock</option>
+                            <option value="R&B/Soul">R&B/Soul</option>
+                            <option value="Hip-Hop/Rap">Hip-Hop/Rap</option>
+                            <option value="Country/Folk">Country/Folk</option>
+                            <option value="ไทยสากล">ไทยสากล</option>
+                            <option value="เพลงรัก">เพลงรัก</option>
+                            <option value="เพลงเศร้า">เพลงเศร้า</option>
+                            <option value="เพลงสนุกสนาน">เพลงสนุกสนาน</option>
+                            <option value="เพลงเพื่อชีวิต/ให้กำลังใจ">เพลงเพื่อชีวิต/ให้กำลังใจ</option>
+                        </select>
+
+                        <!-- Language Dropdown -->
+                        <select id="langFilter"
+                            class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-sm transition">
+                            <option value="ALL">ทุกภาษา</option>
+                            <option value="ไทย">ไทย</option>
+                            <option value="อังกฤษ">อังกฤษ</option>
+                            <option value="จีน/เกาหลี">จีน/เกาหลี</option>
+                        </select>
+
+                        <!-- Show Only Selected Toggle -->
+                        <button id="toggleSelectedOnlyBtn" type="button"
+                            class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            แสดงเฉพาะเพลงที่เลือก
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Songs Grid -->
+            <div id="songsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <!-- Song cards will be dynamically rendered here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptySongsState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <p class="text-slate-600 font-medium">ไม่พบเพลงที่ตรงกับเงื่อนไขการค้นหา</p>
+                <button id="resetFiltersBtn" type="button" class="mt-3 text-sm text-indigo-600 hover:text-indigo-700 font-semibold underline underline-offset-2">
+                    ล้างตัวกรองทั้งหมด
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 2: RESULTS & EXPORT -->
+        <section id="resultsSection" class="hidden space-y-6">
+
+            <!-- Summary Top Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <p class="text-xs font-medium text-slate-500">จำนวนผู้ตอบทั้งหมด</p>
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <span id="statTotalRespondents" class="text-3xl font-bold text-indigo-600">0</span>
+                        <span class="text-sm text-slate-400">/ 100 คน</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                    <p class="text-xs font-medium text-slate-500">จำนวนโหวตเพลงรวมทั้งหมด</p>
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <span id="statTotalVotes" class="text-3xl font-bold text-slate-800">0</span>
+                        <span class="text-sm text-slate-400">ครั้ง</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+                    <p class="text-xs font-medium text-slate-500 mb-2">ส่งออกข้อมูลเพื่อวิเคราะห์ต่อ</p>
+                    <button id="exportCsvBtn" type="button"
+                        class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        ดาวน์โหลดข้อมูล (CSV)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top 15 Songs Bar Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-1">15 อันดับเพลงยอดนิยมเวลาทำงานหรืออ่านหนังสือ</h3>
+                <p class="text-xs text-slate-500 mb-5">คำนวณจากจำนวนผู้เลือกเพลงแบบเรียลไทม์</p>
+                <div id="top15Chart" class="space-y-3">
+                    <!-- Dynamic bars -->
+                    <p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลการโหวต</p>
+                </div>
+            </div>
+
+            <!-- Breakdowns: Genre & Language -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Genre Breakdown -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <h3 class="text-base font-bold text-slate-800 mb-4">สัดส่วนโหวตตามแนวเพลง / เกณฑ์เพลง</h3>
+                    <div id="genreBreakdownChart" class="space-y-3">
+                        <p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลการโหวต</p>
+                    </div>
+                </div>
+                <!-- Language Breakdown -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <h3 class="text-base font-bold text-slate-800 mb-4">สัดส่วนโหวตตามภาษา</h3>
+                    <div id="langBreakdownChart" class="space-y-3">
+                        <p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลการโหวต</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All 100 Songs Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">ตารางสรุปผลโหวตทั้งหมด 100 เพลง</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">ร้อยละ (%) คำนวณเทียบกับจำนวนผู้ตอบแบบสอบถามทั้งหมด</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="sortVotesBtn" type="button"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 transition">
+                            เรียงตามคะแนนโหวต
+                        </button>
+                        <button id="sortIdBtn" type="button"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+                            เรียงตามลำดับ (#1-#100)
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold w-16">#</th>
+                                <th class="py-3 px-4 font-semibold">ชื่อเพลง</th>
+                                <th class="py-3 px-4 font-semibold">ศิลปิน</th>
+                                <th class="py-3 px-4 font-semibold">แนวเพลง</th>
+                                <th class="py-3 px-4 font-semibold">ภาษา</th>
+                                <th class="py-3 px-4 font-semibold text-right">จำนวนโหวต</th>
+                                <th class="py-3 px-4 font-semibold text-right w-24">% ผู้ตอบ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar (Survey Tab Only) -->
+    <div id="stickyBottomBar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-slate-600">เลือกแล้ว</span>
+                    <span id="selectedCountBadge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm">0</span>
+                    <span class="text-sm text-slate-600">เพลง</span>
+                </div>
+                <button id="clearSelectionBtn" type="button"
+                    class="text-xs sm:text-sm text-slate-500 hover:text-rose-600 font-medium underline underline-offset-2 transition disabled:opacity-40" disabled>
+                    ล้างที่เลือกทั้งหมด
+                </button>
+            </div>
+            <button id="submitSurveyBtn" type="button"
+                class="w-full sm:w-auto px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                </svg>
+                <span id="submitBtnText">ส่งคำตอบ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Thank You / Confirmation Modal -->
+    <div id="thankYouModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900">ขอบคุณที่ร่วมตอบแบบสอบถามค่ะ!</h3>
+            <p id="modalSummaryText" class="text-sm text-slate-600 mt-2">
+                บันทึกคำตอบของคุณเรียบร้อยแล้ว
+            </p>
+            <div class="mt-6 flex flex-col gap-2.5">
+                <button id="modalViewResultsBtn" type="button"
+                    class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+                    ดูผลสำรวจแบบเรียลไทม์
+                </button>
+                <button id="modalCloseBtn" type="button"
+                    class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                    ปิดหน้าต่าง (ทำแบบสอบถามเพิ่ม)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-24 right-4 z-50 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all">
+        <span id="toastText"></span>
+    </div>
+
+    <!-- Application Logic & Firebase Integration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ============================================================
+        // 1. EXACT 100 SONGS DATASET
+        // ============================================================
+        const SONGS_DATA = [{"id":1,"title":"Earrings","artist":"Malcolm Todd","genre":"Pop","lang":"อังกฤษ","sender":"ท่านเบนิมารุ"},{"id":2,"title":"I wish you love","artist":"laufey","genre":"เพลงรัก","lang":"อังกฤษ","sender":"ท่านเบนิมารุ"},{"id":3,"title":"คนไม่เอาถ่าน","artist":"Big Ass","genre":"Rock","lang":"ไทย","sender":"โมน่า"},{"id":4,"title":"Bad Boy","artist":"Bigbang","genre":"Hip-Hop/Rap","lang":"จีน/เกาหลี","sender":"โมน่า"},{"id":5,"title":"BORN AGAIN","artist":"LISA feat. Doja Cat & RAYE","genre":"Pop","lang":"อังกฤษ","sender":"โมน่า"},{"id":6,"title":"toxic till the end","artist":"ROSÉ","genre":"Pop","lang":"อังกฤษ","sender":"โมน่า"},{"id":7,"title":"ONLY","artist":"LeeHi","genre":"R&B/Soul","lang":"จีน/เกาหลี","sender":"อิน"},{"id":8,"title":"Espresso","artist":"Sabrina Carpenter","genre":"Pop","lang":"อังกฤษ","sender":"มิน"},{"id":9,"title":"ยาพิษ","artist":"Bodyslam","genre":"Rock","lang":"ไทย","sender":"มิน"},{"id":10,"title":"เสือสิ้นลาย","artist":"F.HERO Ft. P-Hot, YOUNGOHM, FYMME","genre":"Hip-Hop/Rap","lang":"ไทย","sender":"มิน"},{"id":11,"title":"ชอบตัวเองตอนอยู่กับเธอ","artist":"BILLKIN","genre":"เพลงรัก","lang":"ไทย","sender":"อิน"},{"id":12,"title":"Kill Bill","artist":"SZA","genre":"R&B/Soul","lang":"อังกฤษ","sender":"มิน"},{"id":13,"title":"ซมซาน","artist":"LOSO","genre":"Rock","lang":"ไทย","sender":"อิน"},{"id":14,"title":"อยู่ได้แล้ว","artist":"LIPTA feat.Mirrr","genre":"เพลงเศร้า","lang":"ไทย","sender":"อิน"},{"id":15,"title":"Alcohol-Free","artist":"TWICE","genre":"เพลงสนุกสนาน","lang":"จีน/เกาหลี","sender":"ป่าน"},{"id":16,"title":"So Easy (To Fall In Love)","artist":"Olivia Dean","genre":"เพลงรัก","lang":"อังกฤษ","sender":"ป่าน"},{"id":17,"title":"Attention","artist":"NewJeans","genre":"เพลงสนุกสนาน","lang":"จีน/เกาหลี","sender":"ป่าน"},{"id":18,"title":"Ditto","artist":"NewJeans","genre":"Pop","lang":"จีน/เกาหลี","sender":"ป่าน"},{"id":19,"title":"Everytime","artist":"CHEN & Punch","genre":"เพลงรัก","lang":"จีน/เกาหลี","sender":"ป่าน"},{"id":20,"title":"Give Love","artist":"AKMU","genre":"Country/Folk","lang":"จีน/เกาหลี","sender":"ป่าน"},{"id":21,"title":"cigarette smoke","artist":"Olivia Rodrigo","genre":"เพลงเศร้า","lang":"อังกฤษ","sender":"ป่าน"},{"id":22,"title":"ยิ้มทั้งน้ำตา","artist":"BILLKIN","genre":"เพลงเศร้า","lang":"ไทย","sender":"ป่าน"},{"id":23,"title":"ภาพสุดท้าย","artist":"WILLIAM JAKAPATR","genre":"Pop","lang":"ไทย","sender":"ป่าน"},{"id":24,"title":"Sunflower","artist":"Post Malone, Swae Lee","genre":"Hip-Hop/Rap","lang":"อังกฤษ","sender":"ป่าน"},{"id":25,"title":"From The Start","artist":"Laufey","genre":"R&B/Soul","lang":"อังกฤษ","sender":"ป่าน"},{"id":26,"title":"Night Changes","artist":"One Direction","genre":"Pop","lang":"อังกฤษ","sender":"ป่าน"},{"id":27,"title":"รักแรกพบ","artist":"Tattoo Colour","genre":"เพลงรัก","lang":"ไทย","sender":"ป่าน"},{"id":28,"title":"9 นาฬิกา","artist":"SPF","genre":"Rock","lang":"ไทย","sender":"ป่าน"},{"id":29,"title":"ดูดี","artist":"POLYCAT","genre":"เพลงรัก","lang":"ไทย","sender":"ป่าน"},{"id":30,"title":"The Trouble is.. ปัญหาของฉัน","artist":"Violette Wautier","genre":"ไทยสากล","lang":"ไทย","sender":"ป่าน"},{"id":31,"title":"รักแรก","artist":"NONT TANONT","genre":"เพลงเศร้า","lang":"ไทย","sender":"ป่าน"},{"id":32,"title":"comethru","artist":"Jeremy Zucker","genre":"Pop","lang":"อังกฤษ","sender":"ป่าน"},{"id":33,"title":"Love, Maybe","artist":"MeloMance","genre":"เพลงรัก","lang":"จีน/เกาหลี","sender":"ป่าน"},{"id":34,"title":"Say Yes","artist":"Loco, Punch","genre":"Hip-Hop/Rap","lang":"จีน/เกาหลี","sender":"ป่าน"},{"id":35,"title":"เจิดจรัส","artist":"YOUNGOHM","genre":"Hip-Hop/Rap","lang":"ไทย","sender":"ป่าน"},{"id":36,"title":"I Wanna Be Yours","artist":"Arctic Monkeys","genre":"Rock","lang":"อังกฤษ","sender":"ป่าน"},{"id":37,"title":"Until I Found You","artist":"Stephen Sanchez","genre":"เพลงรัก","lang":"อังกฤษ","sender":"ป่าน"},{"id":38,"title":"ที่คั่นหนังสือ","artist":"BOWKYLION Ft. NONT TANONT","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"ไทย","sender":"ป่าน"},{"id":39,"title":"17","artist":"Dept","genre":"เพลงสนุกสนาน","lang":"ไทย","sender":"ป่าน"},{"id":40,"title":"Melbourne","artist":"Morvasu Ft. TangBadVoice","genre":"ไทยสากล","lang":"ไทย","sender":"ป่าน"},{"id":41,"title":"Life Goes On","artist":"BTS","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"จีน/เกาหลี","sender":"ป่าน"},{"id":42,"title":"ถ้าเธอ","artist":"STAMP & Violette Wautier","genre":"เพลงเศร้า","lang":"ไทย","sender":"ป่าน"},{"id":43,"title":"หน้าหนาวที่แล้ว","artist":"THETOYS","genre":"ไทยสากล","lang":"ไทย","sender":"ป่าน"},{"id":44,"title":"ลมแล้ง","artist":"YEW","genre":"เพลงเศร้า","lang":"ไทย","sender":"ป่าน"},{"id":45,"title":"Mystery of Love","artist":"Sufjan Stevens","genre":"Country/Folk","lang":"อังกฤษ","sender":"ป่าน"},{"id":46,"title":"Stay a little longer","artist":"ROSÉ","genre":"R&B/Soul","lang":"อังกฤษ","sender":"แตง"},{"id":47,"title":"Lover","artist":"taylor swift","genre":"Country/Folk","lang":"อังกฤษ","sender":"แตง"},{"id":48,"title":"ที่ชอบที่ชอบ","artist":"Jeff satur","genre":"เพลงเศร้า","lang":"ไทย","sender":"แตง"},{"id":49,"title":"A Whole New World","artist":"Mena Massoud, Naomi Scott","genre":"เพลงสนุกสนาน","lang":"อังกฤษ","sender":"ป่าน"},{"id":50,"title":"Sailor Song","artist":"Gigi Perez","genre":"Country/Folk","lang":"อังกฤษ","sender":"ป่าน"},{"id":51,"title":"The End Of The World","artist":"SIENNA SPIRO","genre":"Pop","lang":"อังกฤษ","sender":"ป่าน"},{"id":52,"title":"I Think They Call This Love","artist":"Elliot James Reay","genre":"Rock","lang":"อังกฤษ","sender":"ป่าน"},{"id":53,"title":"Somewhere Only We Know","artist":"Keane","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"อังกฤษ","sender":"ป่าน"},{"id":54,"title":"Good Goodbye","artist":"HWASA","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"จีน/เกาหลี","sender":"ป่าน"},{"id":55,"title":"DREAM","artist":"LISA","genre":"เพลงเศร้า","lang":"อังกฤษ","sender":"ป่าน"},{"id":56,"title":"hate that i made you love me","artist":"Ariana Grande","genre":"เพลงเศร้า","lang":"อังกฤษ","sender":"ป่าน"},{"id":57,"title":"All The Stars","artist":"Kendrick Lamar, SZA","genre":"Hip-Hop/Rap","lang":"อังกฤษ","sender":"ป่าน"},{"id":58,"title":"ร่มสีเทา","artist":"วัชราวลี","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"ไทย","sender":"ป่าน"},{"id":59,"title":"ข้างกัน","artist":"Three Man Down","genre":"เพลงรัก","lang":"ไทย","sender":"ป่าน"},{"id":60,"title":"จำนน","artist":"NONT TANONT","genre":"R&B/Soul","lang":"ไทย","sender":"เจนีน"},{"id":61,"title":"Eyes, Nose, Lips","artist":"TAEYANG","genre":"R&B/Soul","lang":"จีน/เกาหลี","sender":"อิน"},{"id":62,"title":"ลบไม่ได้ช่วยให้ลืม","artist":"INK WARUNTORN x BILLKIN","genre":"เพลงเศร้า","lang":"ไทย","sender":"เจนีน"},{"id":63,"title":"風月 / Feng Yue","artist":"Isabelle Huang","genre":"Pop","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":64,"title":"พิง","artist":"NONT TANONT","genre":"R&B/Soul","lang":"ไทย","sender":"เจนีน"},{"id":65,"title":"Jumping Machine","artist":"LBI","genre":"เพลงรัก","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":66,"title":"Matsuri","artist":"Fujii Kaze","genre":"เพลงสนุกสนาน","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":67,"title":"Scott and Zelda","artist":"BIBI","genre":"Country/Folk","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":68,"title":"H.S.K.T.","artist":"LeeHi Feat. 원슈타인","genre":"R&B/Soul","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":69,"title":"ขี้แง","artist":"PROXIE","genre":"ไทยสากล","lang":"ไทย","sender":"เจนีน"},{"id":70,"title":"รอ SIS (TER)","artist":"DICEBLUE","genre":"ไทยสากล","lang":"ไทย","sender":"เจนีน"},{"id":71,"title":"มือเปล่า (PUT THE GUN DOWN)","artist":"ALIE BLACKCOBRA","genre":"ไทยสากล","lang":"ไทย","sender":"เจนีน"},{"id":72,"title":"Very Very Small","artist":"YOUNGOHM","genre":"Hip-Hop/Rap","lang":"ไทย","sender":"เจนีน"},{"id":73,"title":"ชั่ว (SURE)","artist":"SAUCE BKK","genre":"ไทยสากล","lang":"ไทย","sender":"เจนีน"},{"id":74,"title":"구원자 (Savior)","artist":"LeeHi Feat. B.I","genre":"R&B/Soul","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":75,"title":"Not Spring, Love, or Cherry Blossoms","artist":"HIGH4, IU","genre":"Hip-Hop/Rap","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":76,"title":"เด็กอินเตอร์","artist":"YOUNGOHM","genre":"Hip-Hop/Rap","lang":"ไทย","sender":"เจนีน"},{"id":77,"title":"ยินดีนำเสนอ","artist":"Boat Dr.Fuu","genre":"Rock","lang":"ไทย","sender":"เจนีน"},{"id":78,"title":"ข้าน้อยสมควรตาย","artist":"Big Ass","genre":"Rock","lang":"ไทย","sender":"เจนีน"},{"id":79,"title":"ไม่บอกเธอ","artist":"Bedroom Audio","genre":"Rock","lang":"ไทย","sender":"เจนีน"},{"id":80,"title":"ซาโยนาระ","artist":"MILD","genre":"Hip-Hop/Rap","lang":"ไทย","sender":"เจนีน"},{"id":81,"title":"วาดไว้","artist":"BOWKYLION","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"ไทย","sender":"เจนีน"},{"id":82,"title":"สักวันฉันจะหายดี","artist":"INK WARUNTORN","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"ไทย","sender":"เจนีน"},{"id":83,"title":"สักวันฉันจะดีพอ","artist":"Bodyslam","genre":"เพลงสนุกสนาน","lang":"ไทย","sender":"เจนีน"},{"id":84,"title":"ช่างมัน","artist":"COCKTAIL","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"ไทย","sender":"เจนีน"},{"id":85,"title":"เสี้ยววินาที","artist":"bodyslam","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"ไทย","sender":"เจนีน"},{"id":86,"title":"ความเชื่อ","artist":"bodyslam","genre":"Rock","lang":"ไทย","sender":"เจนีน"},{"id":87,"title":"เลี้ยงส่ง","artist":"So Cool","genre":"เพลงเพื่อชีวิต/ให้กำลังใจ","lang":"ไทย","sender":"เจนีน"},{"id":88,"title":"ดอกกระเจียวบาน","artist":"ก้อง ห้วยไร่","genre":"เพลงสนุกสนาน","lang":"ไทย","sender":"เจนีน"},{"id":89,"title":"คืนที่หมาเต็มวัด (Temple Dogs)","artist":"NONT TANONT ft. Singto Numchok","genre":"ไทยสากล","lang":"ไทย","sender":"เจนีน"},{"id":90,"title":"แค่เธอแค่เธอ","artist":"YOUNGOHM ft. KT KRATAE","genre":"ไทยสากล","lang":"ไทย","sender":"เจนีน"},{"id":91,"title":"แฟนใครปะคะ (Final Call)","artist":"PP KRIT Feat. Girly Berry","genre":"ไทยสากล","lang":"ไทย","sender":"เจนีน"},{"id":92,"title":"แก้มน้องนางนั้นเเดงกว่าใคร","artist":"เขียนไขและวานิช","genre":"Country/Folk","lang":"ไทย","sender":"เจนีน"},{"id":93,"title":"Chroma Drift","artist":"PLAVE","genre":"เพลงสนุกสนาน","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":94,"title":"Why?","artist":"PLAVE","genre":"เพลงสนุกสนาน","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":95,"title":"Love Lee","artist":"AKMU","genre":"เพลงสนุกสนาน","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":96,"title":"หากผม","artist":"pY-1","genre":"Country/Folk","lang":"ไทย","sender":"เจนีน"},{"id":97,"title":"흥흥흥","artist":"PLAVE feat. SOLE","genre":"R&B/Soul","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":98,"title":"ดวงเดือน","artist":"JOEY PHUWASIT","genre":"Country/Folk","lang":"ไทย","sender":"เจนีน"},{"id":99,"title":"那盏茶","artist":"金志文","genre":"Country/Folk","lang":"จีน/เกาหลี","sender":"เจนีน"},{"id":100,"title":"Unbreakable Love","artist":"Eric Chou","genre":"Country/Folk","lang":"จีน/เกาหลี","sender":"เจนีน"}];
+
+        // ============================================================
+        // 2. STATE MANAGEMENT
+        // ============================================================
+        let selectedSongIds = new Set();
+        let showOnlySelected = false;
+        let allResponses = [];
+        let tableSortMode = 'votes'; // 'votes' or 'id'
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isFirebaseReady = false;
+        const TARGET_RESPONDENTS = 100;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // ============================================================
+        // 3. DOM REFERENCES
+        // ============================================================
+        const tabSurveyBtn = document.getElementById('tabSurveyBtn');
+        const tabResultsBtn = document.getElementById('tabResultsBtn');
+        const surveySection = document.getElementById('surveySection');
+        const resultsSection = document.getElementById('resultsSection');
+        const stickyBottomBar = document.getElementById('stickyBottomBar');
+
+        const searchInput = document.getElementById('searchInput');
+        const genreFilter = document.getElementById('genreFilter');
+        const langFilter = document.getElementById('langFilter');
+        const toggleSelectedOnlyBtn = document.getElementById('toggleSelectedOnlyBtn');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+        const songsGrid = document.getElementById('songsGrid');
+        const emptySongsState = document.getElementById('emptySongsState');
+        const filteredCountText = document.getElementById('filteredCountText');
+
+        const selectedCountBadge = document.getElementById('selectedCountBadge');
+        const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+        const submitSurveyBtn = document.getElementById('submitSurveyBtn');
+        const submitBtnText = document.getElementById('submitBtnText');
+
+        const progressCountText = document.getElementById('progressCountText');
+        const progressBar = document.getElementById('progressBar');
+        const statusBanner = document.getElementById('statusBanner');
+        const statusBannerText = document.getElementById('statusBannerText');
+
+        const thankYouModal = document.getElementById('thankYouModal');
+        const modalSummaryText = document.getElementById('modalSummaryText');
+        const modalViewResultsBtn = document.getElementById('modalViewResultsBtn');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+
+        const sortVotesBtn = document.getElementById('sortVotesBtn');
+        const sortIdBtn = document.getElementById('sortIdBtn');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+
+        // ============================================================
+        // 4. HELPER FUNCTIONS
+        // ============================================================
+        function showToast(message) {
+            toastText.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function getLangBadgeClass(lang) {
+            if (lang === 'ไทย') return 'bg-sky-50 text-sky-700 border-sky-200/80';
+            if (lang === 'อังกฤษ') return 'bg-violet-50 text-violet-700 border-violet-200/80';
+            return 'bg-rose-50 text-rose-700 border-rose-200/80';
+        }
+
+        function getGenreBadgeClass(genre) {
+            const map = {
+                'Pop': 'bg-pink-50 text-pink-700 border-pink-200/80',
+                'Rock': 'bg-orange-50 text-orange-700 border-orange-200/80',
+                'R&B/Soul': 'bg-purple-50 text-purple-700 border-purple-200/80',
+                'Hip-Hop/Rap': 'bg-amber-50 text-amber-800 border-amber-200/80',
+                'Country/Folk': 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                'ไทยสากล': 'bg-teal-50 text-teal-700 border-teal-200/80',
+                'เพลงรัก': 'bg-rose-50 text-rose-700 border-rose-200/80',
+                'เพลงเศร้า': 'bg-slate-100 text-slate-700 border-slate-300/80',
+                'เพลงสนุกสนาน': 'bg-yellow-50 text-yellow-800 border-yellow-200/80',
+                'เพลงเพื่อชีวิต/ให้กำลังใจ': 'bg-indigo-50 text-indigo-700 border-indigo-200/80'
+            };
+            return map[genre] || 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+
+        // ============================================================
+        // 5. FIREBASE INITIALIZATION
+        // ============================================================
+        async function initFirebase() {
+            try {
+                const firebaseConfig = {
+                    apiKey: "AIzaSyDfwkU1qNyNLWO28Xkw81e4z0Uh4tWQec0",
+                    authDomain: "muge100-4674a.firebaseapp.com",
+                    projectId: "muge100-4674a",
+                    storageBucket: "muge100-4674a.firebasestorage.app",
+                    messagingSenderId: "394532593301",
+                    appId: "1:394532593301:web:8de817d4876be7f176459c",
+                    measurementId: "G-CYRTTFHCZ1"
+                };
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                isFirebaseReady = true;
+
+                // Listen to public survey responses in real-time
+                const responsesCol = collection(db, 'artifacts', appId, 'public', 'data', 'music_survey_responses');
+                onSnapshot(responsesCol, (snapshot) => {
+                    allResponses = [];
+                    snapshot.forEach((doc) => {
+                        allResponses.push({ id: doc.id, ...doc.data() });
+                    });
+                    // Sort newest first in JS memory
+                    allResponses.sort((a, b) => {
+                        const ta = a.timestamp?.toMillis ? a.timestamp.toMillis() : (new Date(a.timestamp || 0).getTime());
+                        const tb = b.timestamp?.toMillis ? b.timestamp.toMillis() : (new Date(b.timestamp || 0).getTime());
+                        return tb - ta;
+                    });
+                    updateProgressTracker();
+                    renderResultsDashboard();
+                }, (error) => {
+                    console.error("Firestore listener error:", error);
+                    statusBanner.classList.remove('hidden');
+                    statusBannerText.textContent = 'เกิดข้อผิดพลาดในการดึงข้อมูลเรียลไทม์ กรุณารีเฟรชหน้าเว็บ';
+                });
+
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                statusBanner.classList.remove('hidden');
+                statusBannerText.textContent = 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้ในขณะนี้: ' + err.message;
+            }
+        }
+
+        function updateProgressTracker() {
+            const count = allResponses.length;
+            const percent = Math.min(100, Math.round((count / TARGET_RESPONDENTS) * 100));
+            progressCountText.textContent = `เก็บข้อมูลแล้ว ${count} / ${TARGET_RESPONDENTS} คน`;
+            progressBar.style.width = `${percent}%`;
+            if (count >= TARGET_RESPONDENTS) {
+                progressBar.classList.remove('bg-indigo-600');
+                progressBar.classList.add('bg-emerald-500');
+            }
+        }
+
+        // ============================================================
+        // 6. SURVEY RENDERING & INTERACTION
+        // ============================================================
+        function renderSongs() {
+            const query = searchInput.value.trim().toLowerCase();
+            const genre = genreFilter.value;
+            const lang = langFilter.value;
+
+            const filtered = SONGS_DATA.filter(song => {
+                if (showOnlySelected && !selectedSongIds.has(song.id)) return false;
+                if (genre !== 'ALL' && song.genre !== genre) return false;
+                if (lang !== 'ALL' && song.lang !== lang) return false;
+                if (query) {
+                    const matchTitle = song.title.toLowerCase().includes(query);
+                    const matchArtist = song.artist.toLowerCase().includes(query);
+                    const matchId = String(song.id) === query;
+                    if (!matchTitle && !matchArtist && !matchId) return false;
+                }
+                return true;
+            });
+
+            filteredCountText.textContent = `แสดง ${filtered.length} จาก 100 เพลง`;
+
+            if (filtered.length === 0) {
+                songsGrid.innerHTML = '';
+                emptySongsState.classList.remove('hidden');
+                return;
+            }
+
+            emptySongsState.classList.add('hidden');
+            const fragment = document.createDocumentFragment();
+
+            filtered.forEach(song => {
+                const isSelected = selectedSongIds.has(song.id);
+                const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(song.title + ' ' + song.artist)}`;
+
+                const card = document.createElement('div');
+                card.className = `song-card cursor-pointer rounded-2xl border p-4 flex flex-col justify-between gap-3 select-none ${
+                    isSelected
+                        ? 'selected bg-indigo-50/70 border-indigo-500 ring-1 ring-indigo-500 shadow-sm'
+                        : 'bg-white border-slate-200 hover:border-indigo-300 shadow-xs'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xs font-bold ${isSelected ? 'text-indigo-600' : 'text-slate-400'}">#${song.id}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getGenreBadgeClass(song.genre)}">
+                                    ${escapeHtml(song.genre)}
+                                </span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getLangBadgeClass(song.lang)}">
+                                    ${escapeHtml(song.lang)}
+                                </span>
+                            </div>
+                            <h3 class="font-semibold text-slate-900 text-sm sm:text-base leading-snug break-words">${escapeHtml(song.title)}</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">${escapeHtml(song.artist)}</p>
+                        </div>
+
+                        <!-- Checkbox toggle -->
+                        <div class="checkbox-pop w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                            isSelected
+                                ? 'bg-indigo-600 border-indigo-600 text-white'
+                                : 'bg-white border-slate-300 text-transparent'
+                        }">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100/80">
+                        <a href="${ytUrl}" target="_blank" rel="noopener noreferrer"
+                            class="listen-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 transition">
+                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                            </svg>
+                            กดฟังเพลง
+                        </a>
+                        <span class="text-[11px] font-medium ${isSelected ? 'text-indigo-600' : 'text-slate-400'}">
+                            ${isSelected ? 'เลือกแล้ว ✓' : 'คลิกเพื่อเลือก'}
+                        </span>
+                    </div>
+                `;
+
+                // Stop propagation on YouTube link so clicking it doesn't toggle selection
+                const listenBtn = card.querySelector('.listen-btn');
+                listenBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+
+                // Toggle selection on card click
+                card.addEventListener('click', () => {
+                    if (selectedSongIds.has(song.id)) {
+                        selectedSongIds.delete(song.id);
+                    } else {
+                        selectedSongIds.add(song.id);
+                    }
+                    updateSelectionUI();
+                    renderSongs();
+                });
+
+                fragment.appendChild(card);
+            });
+
+            songsGrid.innerHTML = '';
+            songsGrid.appendChild(fragment);
+        }
+
+        function updateSelectionUI() {
+            const count = selectedSongIds.size;
+            selectedCountBadge.textContent = count;
+            clearSelectionBtn.disabled = count === 0;
+            submitSurveyBtn.disabled = count === 0;
+        }
+
+        // ============================================================
+        // 7. SUBMIT RESPONSE TO FIREBASE
+        // ============================================================
+        submitSurveyBtn.addEventListener('click', async () => {
+            if (selectedSongIds.size === 0) {
+                showToast('กรุณาเลือกอย่างน้อย 1 เพลงก่อนส่งคำตอบค่ะ');
+                return;
+            }
+
+            const selectedIdsArr = Array.from(selectedSongIds).sort((a, b) => a - b);
+            const selectedTitlesArr = selectedIdsArr.map(id => {
+                const found = SONGS_DATA.find(s => s.id === id);
+                return found ? found.title : '';
+            });
+
+            const faculty = document.getElementById('inputFaculty').value.trim() || 'ไม่ระบุ';
+            const ageRange = document.getElementById('inputAge').value || 'ไม่ระบุ';
+            const frequency = document.getElementById('inputFrequency').value || 'ไม่ระบุ';
+
+            const payload = {
+                timestamp: serverTimestamp(),
+                clientTimestamp: new Date().toISOString(),
+                faculty,
+                ageRange,
+                frequency,
+                selectedSongIds: selectedIdsArr,
+                selectedSongTitles: selectedTitlesArr
+            };
+
+            submitSurveyBtn.disabled = true;
+            submitBtnText.textContent = 'กำลังบันทึก...';
+
+            try {
+                if (isFirebaseReady && currentUser) {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'music_survey_responses');
+                    await addDoc(colRef, payload);
+                } else {
+                    // Fallback in-memory if Firebase isn't configured
+                    allResponses.unshift({ id: 'local-' + Date.now(), ...payload, timestamp: new Date() });
+                    updateProgressTracker();
+                    renderResultsDashboard();
+                }
+
+                modalSummaryText.textContent = `บันทึกเพลงที่คุณเลือกทั้งหมด ${selectedIdsArr.length} เพลงเรียบร้อยแล้ว`;
+                thankYouModal.classList.remove('hidden');
+
+                // Reset form selections
+                selectedSongIds.clear();
+                document.getElementById('inputFaculty').value = '';
+                document.getElementById('inputAge').value = '';
+                document.getElementById('inputFrequency').value = '';
+                showOnlySelected = false;
+                toggleSelectedOnlyBtn.classList.remove('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+                updateSelectionUI();
+                renderSongs();
+
+            } catch (err) {
+                console.error("Submit error:", err);
+                showToast('เกิดข้อผิดพลาดในการบันทึก กรุณาลองใหม่อีกครั้งค่ะ');
+            } finally {
+                submitBtnText.textContent = 'ส่งคำตอบ';
+                updateSelectionUI();
+            }
+        });
+
+        // ============================================================
+        // 8. RESULTS DASHBOARD & CSV EXPORT
+        // ============================================================
+        function renderResultsDashboard() {
+            const totalRespondents = allResponses.length;
+            const songVoteCounts = {};
+            const genreCounts = {};
+            const langCounts = {};
+            let totalVotes = 0;
+
+            SONGS_DATA.forEach(s => {
+                songVoteCounts[s.id] = 0;
+            });
+
+            allResponses.forEach(resp => {
+                const ids = Array.isArray(resp.selectedSongIds) ? resp.selectedSongIds : [];
+                ids.forEach(id => {
+                    if (songVoteCounts[id] !== undefined) {
+                        songVoteCounts[id]++;
+                        totalVotes++;
+                        const song = SONGS_DATA.find(s => s.id === id);
+                        if (song) {
+                            genreCounts[song.genre] = (genreCounts[song.genre] || 0) + 1;
+                            langCounts[song.lang] = (langCounts[song.lang] || 0) + 1;
+                        }
+                    }
+                });
+            });
+
+            document.getElementById('statTotalRespondents').textContent = totalRespondents;
+            document.getElementById('statTotalVotes').textContent = totalVotes;
+
+            // Prepare song list with counts
+            const songStats = SONGS_DATA.map(song => ({
+                ...song,
+                votes: songVoteCounts[song.id] || 0,
+                pct: totalRespondents > 0 ? ((songVoteCounts[song.id] || 0) / totalRespondents) * 100 : 0
+            }));
+
+            // Top 15 horizontal bar chart
+            const top15 = [...songStats].sort((a, b) => b.votes - a.votes || a.id - b.id).slice(0, 15);
+            const maxVotesTop = top15[0]?.votes || 1;
+            const top15Chart = document.getElementById('top15Chart');
+
+            if (totalVotes === 0) {
+                top15Chart.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลการโหวต</p>`;
+            } else {
+                top15Chart.innerHTML = top15.map((s, idx) => {
+                    const widthPct = Math.round((s.votes / maxVotesTop) * 100);
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs sm:text-sm gap-2">
+                                <span class="font-medium text-slate-800 truncate">
+                                    <span class="inline-block w-6 text-indigo-600 font-bold">#${idx + 1}</span>
+                                    ${escapeHtml(s.title)} <span class="text-slate-400 font-normal">– ${escapeHtml(s.artist)}</span>
+                                </span>
+                                <span class="font-bold text-slate-700 shrink-0">${s.votes} โหวต (${s.pct.toFixed(1)}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                                <div class="bg-indigo-500 h-3 rounded-full transition-all duration-500" style="width: ${widthPct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Genre breakdown
+            const genreChart = document.getElementById('genreBreakdownChart');
+            const genreEntries = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]);
+            if (genreEntries.length === 0) {
+                genreChart.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลการโหวต</p>`;
+            } else {
+                const maxGenre = genreEntries[0][1] || 1;
+                genreChart.innerHTML = genreEntries.map(([name, count]) => {
+                    const pct = totalVotes > 0 ? (count / totalVotes) * 100 : 0;
+                    const width = Math.round((count / maxGenre) * 100);
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <span class="font-medium text-slate-700">${escapeHtml(name)}</span>
+                                <span class="text-slate-600 font-semibold">${count} (${pct.toFixed(1)}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                <div class="bg-sky-500 h-2.5 rounded-full" style="width: ${width}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Language breakdown
+            const langChart = document.getElementById('langBreakdownChart');
+            const langEntries = Object.entries(langCounts).sort((a, b) => b[1] - a[1]);
+            if (langEntries.length === 0) {
+                langChart.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลการโหวต</p>`;
+            } else {
+                const maxLang = langEntries[0][1] || 1;
+                const colors = ['bg-indigo-500', 'bg-violet-500', 'bg-rose-500'];
+                langChart.innerHTML = langEntries.map(([name, count], idx) => {
+                    const pct = totalVotes > 0 ? (count / totalVotes) * 100 : 0;
+                    const width = Math.round((count / maxLang) * 100);
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <span class="font-medium text-slate-700">${escapeHtml(name)}</span>
+                                <span class="text-slate-600 font-semibold">${count} (${pct.toFixed(1)}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                <div class="${colors[idx % colors.length]} h-2.5 rounded-full" style="width: ${width}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Full 100 Songs Table
+            const sortedSongs = [...songStats].sort((a, b) => {
+                if (tableSortMode === 'votes') {
+                    return b.votes - a.votes || a.id - b.id;
+                }
+                return a.id - b.id;
+            });
+
+            const tbody = document.getElementById('resultsTableBody');
+            tbody.innerHTML = sortedSongs.map(s => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-2.5 px-4 text-slate-400 font-semibold">#${s.id}</td>
+                    <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtml(s.title)}</td>
+                    <td class="py-2.5 px-4 text-slate-600">${escapeHtml(s.artist)}</td>
+                    <td class="py-2.5 px-4">
+                        <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium border ${getGenreBadgeClass(s.genre)}">${escapeHtml(s.genre)}</span>
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium border ${getLangBadgeClass(s.lang)}">${escapeHtml(s.lang)}</span>
+                    </td>
+                    <td class="py-2.5 px-4 text-right font-bold text-slate-800">${s.votes}</td>
+                    <td class="py-2.5 px-4 text-right text-slate-600">${s.pct.toFixed(1)}%</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportToCSV() {
+            if (allResponses.length === 0) {
+                showToast('ยังไม่มีข้อมูลสำหรับดาวน์โหลดค่ะ');
+                return;
+            }
+
+            const headers = ['ลำดับผู้ตอบ', 'วันเวลาที่ส่ง', 'คณะ', 'ช่วงอายุ', 'ความถี่การฟัง', 'จำนวนเพลงที่เลือก', 'รหัสเพลง (IDs)', 'รายชื่อเพลงที่เลือก'];
+            const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+            const rows = allResponses.map((r, idx) => {
+                const ts = r.timestamp?.toDate
+                    ? r.timestamp.toDate().toLocaleString('th-TH')
+                    : (r.clientTimestamp ? new Date(r.clientTimestamp).toLocaleString('th-TH') : '');
+                const ids = Array.isArray(r.selectedSongIds) ? r.selectedSongIds.join(', ') : '';
+                const titles = Array.isArray(r.selectedSongTitles) ? r.selectedSongTitles.join(' | ') : '';
+                return [
+                    idx + 1,
+                    ts,
+                    r.faculty || r.nickname || '',
+                    r.ageRange || '',
+                    r.frequency || '',
+                    Array.isArray(r.selectedSongIds) ? r.selectedSongIds.length : 0,
+                    ids,
+                    titles
+                ].map(escapeCsv).join(',');
+            });
+
+            // UTF-8 BOM for proper Thai rendering in Excel/Pandas
+            const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `music_survey_responses_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้วค่ะ');
+        }
+
+        // ============================================================
+        // 9. TAB & EVENT LISTENERS
+        // ============================================================
+        function switchTab(tab) {
+            if (tab === 'survey') {
+                surveySection.classList.remove('hidden');
+                resultsSection.classList.add('hidden');
+                stickyBottomBar.classList.remove('hidden');
+                tabSurveyBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-2';
+                tabResultsBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 flex items-center gap-2';
+            } else {
+                surveySection.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+                stickyBottomBar.classList.add('hidden');
+                tabResultsBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-2';
+                tabSurveyBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 flex items-center gap-2';
+                renderResultsDashboard();
+            }
+        }
+
+        tabSurveyBtn.addEventListener('click', () => switchTab('survey'));
+        tabResultsBtn.addEventListener('click', () => switchTab('results'));
+
+        searchInput.addEventListener('input', renderSongs);
+        genreFilter.addEventListener('change', renderSongs);
+        langFilter.addEventListener('change', renderSongs);
+
+        toggleSelectedOnlyBtn.addEventListener('click', () => {
+            showOnlySelected = !showOnlySelected;
+            if (showOnlySelected) {
+                toggleSelectedOnlyBtn.classList.add('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+            } else {
+                toggleSelectedOnlyBtn.classList.remove('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+            }
+            renderSongs();
+        });
+
+        resetFiltersBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            genreFilter.value = 'ALL';
+            langFilter.value = 'ALL';
+            showOnlySelected = false;
+            toggleSelectedOnlyBtn.classList.remove('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+            renderSongs();
+        });
+
+        clearSelectionBtn.addEventListener('click', () => {
+            selectedSongIds.clear();
+            updateSelectionUI();
+            renderSongs();
+        });
+
+        sortVotesBtn.addEventListener('click', () => {
+            tableSortMode = 'votes';
+            sortVotesBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
+            sortIdBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+            renderResultsDashboard();
+        });
+
+        sortIdBtn.addEventListener('click', () => {
+            tableSortMode = 'id';
+            sortIdBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
+            sortVotesBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+            renderResultsDashboard();
+        });
+
+        exportCsvBtn.addEventListener('click', exportToCSV);
+
+        modalCloseBtn.addEventListener('click', () => thankYouModal.classList.add('hidden'));
+        modalViewResultsBtn.addEventListener('click', () => {
+            thankYouModal.classList.add('hidden');
+            switchTab('results');
+        });
+
+        // Initial render & start Firebase
+        renderSongs();
+        updateSelectionUI();
+        initFirebase();
+    </script>
+</body>
+</html>
